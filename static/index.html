@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>表格工坊 · 智能数据处理工具</title>
+  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap topin">
+  <div class="brand"><img src="/static/mark.svg" alt="" width="34" height="34">表格工坊</div>
+  <span class="tech">Python + Pandas</span>
+  <div class="spacer"></div>
+  <span class="local"><i data-ico="shield"></i>仅在本机处理</span>
+  <button id="help" class="link"><i data-ico="help"></i>使用指南</button>
+</div></header>
+<main class="wrap">
+  <section class="heading">
+    <div class="heading"><h1>数据处理工作台</h1><span id="demoBadge" hidden><i data-ico="flask"></i>示例数据</span></div>
+    <div class="actions">
+      <button id="import" class="btn"><i data-ico="upload"></i>导入文件</button>
+      <button id="export" class="btn primary" disabled><i data-ico="download"></i>导出 Excel</button>
+    </div>
+  </section>
+  <div class="workspace">
+    <aside>
+      <section class="panel source">
+        <div class="row"><h2><i data-ico="folder"></i>数据源 <span id="fileCount">0</span></h2><button class="link subtle" id="clear">清空</button></div>
+        <input id="files" type="file" accept=".csv,.xls,.xlsx" multiple hidden>
+        <button id="drop">
+          <i data-ico="cloud"></i><span>拖放文件至此，或<b>点击选择</b></span>
+          <small>支持 XLSX、XLS、CSV 格式</small>
+        </button>
+        <div id="fileList"></div>
+        <button id="demo" class="link" hidden><i data-ico="flask"></i>载入示例数据</button>
+      </section>
+      <section class="panel rules">
+        <div class="row"><h2><i data-ico="sliders"></i>清洗规则</h2><button class="link subtle" id="reset"><i data-ico="reset"></i>重置</button></div>
+        <fieldset id="controls">
+          <div class="rule">
+            <label class="row" for="dedupe">自动去重<input type="checkbox" role="switch" id="dedupe" checked></label>
+            <select id="key" aria-label="去重依据"><option value="">整行完全相同</option></select>
+          </div>
+          <div class="rule">
+            <label class="row" for="fill">处理缺失值<input type="checkbox" role="switch" id="fill" checked></label>
+            <select id="missing" aria-label="缺失值处理方式">
+              <option value="auto">智能填充</option><option value="zero">数值补零</option><option value="drop">删除含空值的行</option>
+            </select>
+            <p id="hint"></p>
+          </div>
+          <div class="rule"><label class="row" for="trim">去除首尾空格<input type="checkbox" role="switch" id="trim" checked></label></div>
+        </fieldset>
+        <div class="sync" id="sync"><i data-ico="check"></i><span>自动应用清洗规则</span></div>
+      </section>
+    </aside>
+    <div class="right">
+      <section class="panel metrics" aria-label="处理概况" aria-live="polite">
+        <div class="metric"><span class="tile blue"><i data-ico="database"></i></span><div>原始行数<strong id="original">—</strong></div></div>
+        <div class="metric"><span class="tile amber"><i data-ico="copy"></i></span><div>去除重复行<strong id="removed">—</strong></div></div>
+        <div class="metric"><span class="tile violet"><i data-ico="wand"></i></span><div id="fillMetric"><span>填补空值</span><strong id="filled">—</strong></div></div>
+        <div class="metric"><span class="tile green"><i data-ico="success"></i></span><div>结果行数<strong id="result">—</strong></div></div>
+      </section>
+      <p id="warning" class="notice" hidden></p>
+      <section class="panel preview" id="preview">
+        <div class="tabs row">
+          <nav aria-label="数据视图">
+            <button data-tab="result" aria-pressed="true"><i data-ico="grid"></i>处理结果</button>
+            <button data-tab="raw" aria-pressed="false"><i data-ico="file"></i>原始数据</button>
+            <button data-tab="stats" aria-pressed="false"><i data-ico="chart"></i>统计报表</button>
+          </nav>
+          <button class="icon" id="expand" aria-label="展开预览" title="展开预览"><i data-ico="expand"></i></button>
+        </div>
+        <div id="empty" hidden>
+          <i data-ico="grid"></i><h2>导入表格开始处理</h2>
+          <p>可一次选择多份文件，相同列名会自动对齐。</p>
+          <button class="btn" id="emptyDemo">试用示例数据</button>
+        </div>
+        <div id="results" hidden>
+          <div id="tools" class="row">
+            <label class="search"><i data-ico="search"></i><input id="search" type="search" placeholder="搜索表格内容" aria-label="搜索表格内容"></label>
+            <button class="btn small" id="filter"><i data-ico="filter"></i>筛选</button>
+            <button class="btn small" id="sort"><i data-ico="sort"></i>排序</button>
+            <span class="spacer"></span>
+            <span class="legend" id="legend">已填充</span>
+          </div>
+          <div id="chips" hidden></div>
+          <div id="rawInfo" hidden>原始数据按导入顺序展示，筛选与排序只应用于处理结果。</div>
+          <div class="scroller" id="scroller"><table id="dataTable"></table></div>
+          <div class="pager row">
+            <span id="range"></span><span class="spacer"></span>
+            <select id="size" aria-label="每页行数"><option value="10">10 行 / 页</option><option value="20">20 行 / 页</option><option value="50">50 行 / 页</option><option value="100">100 行 / 页</option></select>
+            <div id="pages"></div>
+          </div>
+        </div>
+        <div id="stats" hidden></div>
+      </section>
+    </div>
+  </div>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle">
+  <form id="modalForm">
+    <div class="row"><h2 id="modalTitle"></h2><button class="icon" type="button" id="close" aria-label="关闭"><i data-ico="x"></i></button></div>
+    <div id="modalContent"></div><p id="formError" role="alert"></p>
+    <footer><button id="cancel" type="button" class="btn">取消</button><button type="submit" id="confirm" class="btn primary">确定</button></footer>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
